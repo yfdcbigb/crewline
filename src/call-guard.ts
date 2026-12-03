@@ -149,7 +149,7 @@ export class CallGuard {
    * from TwiML; we also accept the https:// form in case the signer normalises the scheme.
    */
   verifyWebSocket(signature: string | undefined, pathWithQuery: string): boolean {
-    if (!this.config.verifyTwilioSignature) return true;
+    if (!this.config.verifyTwilioSignature || !this.config.verifyWsSignature) return true;
     if (!signature) return false;
     const base = this.config.publicBaseUrl;
     const candidates = [base.replace(/^http/, "ws") + pathWithQuery, base + pathWithQuery];

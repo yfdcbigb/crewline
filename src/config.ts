@@ -11,6 +11,8 @@ export interface AppConfig {
   twilioAuthToken: string;
   /** When false, X-Twilio-Signature is not checked. Only allowed outside production. */
   verifyTwilioSignature: boolean;
+  /** Check X-Twilio-Signature on the WebSocket upgrade too. The one-time session token protects the socket either way. */
+  verifyWsSignature: boolean;
   twilioPhoneNumber: string;
   dispatcherNumber: string;
   crewNumbers: string[];
@@ -79,6 +81,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, overrides: Part
     production,
     twilioAuthToken,
     verifyTwilioSignature: twilioAuthToken ? !bool(env, "SKIP_TWILIO_SIGNATURE", false) : false,
+    verifyWsSignature: bool(env, "VERIFY_WS_SIGNATURE", true),
     twilioPhoneNumber: env.TWILIO_PHONE_NUMBER ?? "",
     dispatcherNumber: env.DISPATCHER_NUMBER ?? "",
     crewNumbers: (env.CREW_NUMBERS ?? "").split(",").map((s) => s.trim()).filter(Boolean),

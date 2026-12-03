@@ -28,6 +28,9 @@ describe("Twilio signature validation", () => {
     expect(guard.verifyWebSocket(twilio.getExpectedTwilioSignature(AUTH, "https://crewline.example.com/ws", {}), "/ws")).toBe(true);
     expect(guard.verifyWebSocket(twilio.getExpectedTwilioSignature("wrong", "wss://crewline.example.com/ws", {}), "/ws")).toBe(false);
     expect(guard.verifyWebSocket(undefined, "/ws")).toBe(false);
+    const relaxed = new CallGuard(testConfig({ twilioAuthToken: AUTH, verifyTwilioSignature: true, verifyWsSignature: false }));
+    expect(relaxed.verifyWebSocket(undefined, "/ws")).toBe(true);
+    expect(relaxed.verifyWebhook(undefined, "https://x/twiml", {})).toBe(false);
   });
 
   it("is off only when no auth token is configured, and production refuses to start without one", () => {
