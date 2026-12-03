@@ -1,0 +1,50 @@
+{
+  "company": "Northside Plumbing & Heating",
+  "technician": { "id": "T-7", "name": "Alex Rivera", "first_name": "Alex", "van": "Van 12" },
+  "travel_minutes": 20,
+  "depots": [
+    { "id": "D-EAST", "name": "Eastside depot", "address": "1200 Industrial Way", "hours": "6 AM to 6 PM", "hold_hours": 3 },
+    { "id": "D-WEST", "name": "Westgate depot", "address": "45 Westgate Road", "hours": "7 AM to 5 PM", "hold_hours": 3 }
+  ],
+  "jobs": [
+    {
+      "id": "J-101", "customer": "Chen", "customer_full": "Linda Chen", "address": "14 Maple Street",
+      "service": "water heater replacement", "start": "08:00", "end": "10:00",
+      "window_start": "08:00", "window_end": "11:00", "status": "completed",
+      "access": "", "notes": "Old tank hauled to van.", "keywords": ["water heater", "tank"],
+      "alt_slots": []
+    },
+    {
+      "id": "J-102", "customer": "Patel", "customer_full": "Raj Patel", "address": "220 Oak Avenue",
+      "service": "leaking main shutoff valve", "start": "10:30", "end": "12:00",
+      "window_start": "10:00", "window_end": "13:00", "status": "on_site",
+      "access": "Side gate is unlocked.", "notes": "Main shutoff is in the garage, behind the water softener.",
+      "keywords": ["shutoff", "main", "garage", "valve"],
+      "alt_slots": [{ "day_offset": 1, "time": "10:00" }]
+    },
+    {
+      "id": "J-103", "customer": "Greenway Dental", "customer_full": "Greenway Dental office", "address": "5 Harbor Road",
+      "service": "boiler annual service", "start": "12:30", "end": "14:00",
+      "window_start": "12:00", "window_end": "15:30", "status": "scheduled",
+      "access": "Back door code 4 4 1 9.", "notes": "Office closes at 3:30 PM. Ask for Dana at the front desk.",
+      "keywords": ["dental", "dentist", "boiler", "harbor", "office"],
+      "alt_slots": [{ "day_offset": 1, "time": "09:00" }, { "day_offset": 2, "time": "13:00" }]
+    },
+    {
+      "id": "J-104", "customer": "Okafor", "customer_full": "Grace Okafor", "address": "88 Birch Lane",
+      "service": "kitchen faucet install", "start": "14:30", "end": "16:00",
+      "window_start": "14:00", "window_end": "17:30", "status": "scheduled",
+      "access": "Ring the side door. Friendly dog named Biscuit.", "notes": "Customer supplied the faucet.",
+      "keywords": ["faucet", "kitchen", "dog", "birch"],
+      "alt_slots": [{ "day_offset": 1, "time": "14:00" }]
+    },
+    {
+      "id": "J-105", "customer": "Rossi", "customer_full": "Marco Rossi", "address": "9 Pine Court",
+      "service": "slow drain camera inspection", "start": "16:30", "end": "17:30",
+      "window_start": "16:00", "window_end": "18:00", "status": "scheduled",
+      "access": "Lockbox on the porch, code 2 2 0 6.", "notes": "Basement floor drain backs up after rain.",
+      "keywords": ["drain", "camera", "basement", "pine"],
+      "alt_slots": [{ "day_offset": 1, "time": "08:00" }, { "day_offset": 2, "time": "08:00" }, { "day_offset": 2, "time": "13:00" }]
+    }
+  ]
+}

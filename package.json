@@ -1,0 +1,36 @@
+{
+  "name": "crewline",
+  "version": "0.1.0",
+  "description": "Hands-free job line for field service crews, built on Twilio ConversationRelay and Claude.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "sim": "tsx scripts/simulate-call.ts",
+    "metrics": "tsx scripts/metrics-report.ts",
+    "setup:usage-triggers": "tsx scripts/setup-usage-triggers.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@fastify/formbody": "^9.0.2",
+    "@fastify/websocket": "^11.3.8",
+    "dotenv": "^18.0.10",
+    "fastify": "^5.12.8",
+    "twilio": "^6.3.1",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

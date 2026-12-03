@@ -1,0 +1,10 @@
+{
+  "parts": [
+    { "id": "P-BV34", "name": "three-quarter inch brass ball valve", "aliases": ["3/4 ball valve", "three quarter ball valve", "3/4 inch valve", "three-quarter valve", "shutoff valve 3/4"], "van": 0, "depots": { "D-EAST": 4, "D-WEST": 1 } },
+    { "id": "P-BV12", "name": "half inch brass ball valve", "aliases": ["1/2 ball valve", "half inch valve", "half inch ball valve"], "van": 2, "depots": { "D-EAST": 10, "D-WEST": 6 } },
+    { "id": "P-PEX34", "name": "three-quarter inch PEX coupling", "aliases": ["3/4 pex coupling", "pex coupling", "three quarter pex"], "van": 6, "depots": { "D-EAST": 40, "D-WEST": 25 } },
+    { "id": "P-CART", "name": "single-handle faucet cartridge", "aliases": ["faucet cartridge", "cartridge"], "van": 1, "depots": { "D-EAST": 3, "D-WEST": 0 } },
+    { "id": "P-TPRV", "name": "temperature and pressure relief valve", "aliases": ["t and p valve", "relief valve", "tp valve"], "van": 0, "depots": { "D-EAST": 0, "D-WEST": 2 } },
+    { "id": "P-SUPPLY", "name": "braided faucet supply line", "aliases": ["supply line", "braided line", "faucet supply"], "van": 4, "depots": { "D-EAST": 30, "D-WEST": 18 } }
+  ]
+}
