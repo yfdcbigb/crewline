@@ -30,10 +30,11 @@ export interface LlmClient {
 
 export class AnthropicLlm implements LlmClient {
   readonly name: string;
-  private readonly client: Anthropic;
+  private readonly client: Pick<Anthropic, "messages">;
 
-  constructor(apiKey: string, private readonly model: string) {
-    this.client = new Anthropic({ apiKey, maxRetries: 1, timeout: 20_000 });
+  /** `client` is injectable so tests can replay recorded stream events without a network call. */
+  constructor(apiKey: string, private readonly model: string, client?: Pick<Anthropic, "messages">) {
+    this.client = client ?? new Anthropic({ apiKey, maxRetries: 1, timeout: 20_000 });
     this.name = `anthropic:${model}`;
   }
 

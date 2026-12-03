@@ -251,7 +251,8 @@ export const SCENARIOS: Record<string, Scenario> = {
   interrupt: {
     description: "Caller cuts the agent off mid-sentence; the model stream stops and history keeps only what was heard.",
     async run(base, log, check, numbers) {
-      const c = new RelayCallClient(base, "+15550100013");
+      // Fresh caller each run, so repeated runs don't drain the depot stock this script relies on.
+      const c = new RelayCallClient(base, `+1555020${String(1000 + callCounter).slice(-4)}`);
       await c.dial();
       agentLine(log, "AGENT", c.greeting);
       const t1 = "I need a three-quarter inch ball valve, and I'm gonna be late.";

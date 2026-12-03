@@ -17,18 +17,19 @@
 ## D1 五项标准对照（照抄官方，逐条）
 | 标准（官方原文） | 视频第几秒 / README 哪节体现 | 原文或数字 |
 |---|---|---|
-| **Technological Implementation** — "Does it use Twilio Conversation Relay … Does it handle real-time speech, interruptions, latency? Is the code a working, non-trivial implementation? Does it integrate an AI model to power voice interactions?" | 视频 0:15–0:40（打断）、2:25–2:45（指标画面）；README "Architecture"、"Call metrics" 两节 | 打断原话：agent 正在报 "Eastside depot is at twelve hundred Industrial Way, they open at—"，来电者插话 "yeah yeah I know where it is"，agent 停下后说 "Got it."。画面叠加 `logs/metrics.jsonl` 里这一轮的 `interrupt.server_abort_ms` 值。指标画面显示 `npm run metrics` 输出的首句延迟 p50/p95、工具成功率 x/y |
-| **Design** — "Does the call feel natural to a real caller? … clear turn-taking, a fitting voice, and graceful handling of errors" | 视频 0:40–1:15（改主意）、1:30–1:55（绕弯说话）；README "Conversation design" | 改主意原话："Yes — actually no, put Rossi on the day after instead." agent 回答 "Done. Rossi is now <weekday> at eight." 绕弯原话："the dental place… the one down by the harbor, what's the door code?" agent 回答 "Greenway Dental, 5 Harbor Road. Back door code 4 4 1 9." 出错兜底原话见 D3 第 5 列 |
-| **Potential Impact** — "Does the project solve a real problem for a specific audience … Does the demo show the agent actually delivers on that promise?" | 视频 0:40–1:15（迟到改排）、1:55–2:25（转调度）；README "Why field crews" | 一句 "I'll be about ninety minutes late" → 3 个客户预约被改（2 个顺延，1 个改天），3 条客户通知进入 outbox，调度看板同屏刷新。数字来源：`npm run sim -- late-day` 输出的 `changes=3 notifications=3` |
-| **Innovation/Idea** — "Does it go beyond a standard support bot or a basic chatbot on a phone line" | 视频 0:12–0:15 签名句、1:55–2:25；README "What's different" | 和普通客服机器人比多 2 个行为：① 来电者是干活的人，agent 替他做一整串写操作并可撤销（原话 "I've held one three-quarter inch ball valve for you at Eastside until two PM."）；② 转人工时调度员接起电话先听到一段上下文播报（原话 "Crewline transfer. Alex Rivera at the Patel job, 220 Oak Avenue. Slab leak, needs a supervisor. This call: valve reserved, three jobs moved."） |
+| **Technological Implementation** — "Does it use Twilio Conversation Relay … Does it handle real-time speech, interruptions, latency? Is the code a working, non-trivial implementation? Does it integrate an AI model to power voice interactions?" | 视频 0:15–0:40（打断）、2:25–2:45（指标画面）；README "Architecture"、"Call metrics" 两节 | 打断原话：agent 正在报 "…until 2 PM. Eastside is at 1200 Industrial—"，来电者插话 "yeah yeah I know where it is"，agent 停下后说 "Got it. How late are you running?"（`npm run sim -- interrupt` 输出原文）。画面叠加 `logs/metrics.jsonl` 里这一轮的 `interrupt.server_abort_ms` 值。指标画面显示 `npm run metrics` 输出的首句延迟 p50/p95、工具成功率 x/y |
+| **Design** — "Does the call feel natural to a real caller? … clear turn-taking, a fitting voice, and graceful handling of errors" | 视频 0:40–1:15（改主意）、1:30–1:55（绕弯说话）；README "Conversation design" | 改主意原话："Yes — actually no, put Rossi on the day after instead." agent 回答 "Done. Greenway Dental 1:50 PM, Okafor 3:40 PM, and Rossi <weekday> at 8 AM. All three customers get a text." 绕弯原话："the dental place… the one down by the harbor, what's the door code?" agent 回答 "Greenway Dental, 5 Harbor Road. Back door code 4 4 1 9."（均为 `npm run sim -- callback` 输出原文） 出错兜底原话见 D3 第 5 列 |
+| **Potential Impact** — "Does the project solve a real problem for a specific audience … Does the demo show the agent actually delivers on that promise?" | 视频 0:40–1:15（迟到改排）、1:55–2:25（转调度）；README "Why field crews" | 一句 "I'll be about ninety minutes late" → 3 个客户预约被改（2 个顺延，1 个改天），3 条客户通知进入 outbox，调度看板同屏刷新。数字来源：`npm run sim -- late-day` 输出的 `caller_turns=2 changes=3 notifications=3` |
+| **Innovation/Idea** — "Does it go beyond a standard support bot or a basic chatbot on a phone line" | 视频 0:12–0:15 签名句、1:55–2:25；README "What's different" | 和普通客服机器人比多 2 个行为：① 来电者是干活的人，agent 替他做一整串写操作并可撤销（原话 "I've held one three-quarter inch brass ball valve for you at Eastside until 2 PM."）；② 转人工时调度员接起电话先听到一段上下文播报（原话 "Crewline transfer, ticket H-1. Alex Rivera at the Patel job, 220 Oak Avenue. Urgent. Slab leak at Patel, needs a supervisor. Changes today: one three-quarter inch brass ball valve held at Eastside depot; day pushed back 90 minutes, three appointments moved."，`test/field-tools.test.ts` 逐字断言） |
 | **Presentation** — "Does the video show a live call working end to end? Does it clearly explain what the agent does, who it is for, and how Twilio powers it?" | 视频 0:00–0:12 真实通话开场；1:15–1:30 架构图；2:45–3:00 拨打号码；README 顶部 | 0:00 第一帧就是手机来电界面 + 调度看板分屏；0:12 签名句 "Crewline: field techs call; it reschedules their afternoon hands-free."（10 个英文词）；1:15 架构图与 README 同一张 |
 
 ## D2 签名行为（一句话 + 前后数字）
 - 一句话（10 个英文词，视频 0:12–0:15 用字幕+旁白说出）：**"Crewline: field techs call; it reschedules their afternoon hands-free."**
 - 前→后的数字（均由离线模拟脚本测得，真实通话后用同一脚本复测并更新本节）：
   1. 迟到 90 分钟后改下午排班，来电者需要说的请求句数：只有单个改期工具 `reschedule_job` 时 4 句（报迟到 1 句 + 受影响的 3 个预约各 1 句）→ 有 `shift_my_day` 时 2 句（报迟到 + 说 "yes"）。来源：`npm run sim -- late-day-manual` 与 `npm run sim -- late-day` 输出的 `caller_turns`。
-  2. 转人工时调度员拿到的上下文字段（技师名、工单号、地址、原因、紧急度、本通电话已做的改动）：普通 `<Dial>` 转接 0/6 → Crewline 6/6。来源：`test/relay-session.test.ts` 的 "handoff carries 6 context fields" 用例，以及 `data/runtime/handoffs.jsonl` 每条记录。
-  3. 第二次来电开场白里提到的上次未结事项：无记忆 0 条 → Crewline 2 条（配件保留 + 改期结果）。来源：`npm run sim -- callback` 输出的 greeting 原文。
+  2. 转人工时调度员拿到的上下文字段（技师名、工单号、地址、原因、紧急度、今天通过 Crewline 做过的改动）：普通 `<Dial>` 转接 0/6 → Crewline 6/6。来源：`test/field-tools.test.ts` 的 "creates a ticket with 6 context fields" 用例、`npm run sim -- handoff` 输出的 `handoff_fields=6/6`，以及 `data/runtime/handoffs.jsonl` 每条记录。
+  3. 第二次来电开场白里提到的上次未结事项：无记忆 0 条 → Crewline 2 条（配件保留 + 改期结果）。来源：`npm run sim -- callback` 输出的 `greeting_open_items=2` 和 greeting 原文。
+- 2026-12-04 实测（离线脑）：第 1 组 4 → 2、第 2 组 0/6 → 6/6、第 3 组 0 → 2，与上面一致；命令输出摘要见 docs/REPORT.md。
 - 实现文件：`src/field-tools.ts`（9 个工具定义与实现）、`src/job-store.ts`（排班计算、改动日志、撤销）、`src/relay-session.ts`（流式回合、打断、转人工）、`src/caller-memory.ts`（跨通话记忆）。
 - 证明脚本/日志：`npm test`、`npm run sim -- <scenario>`、`npm run metrics`、`logs/metrics.jsonl`、`data/runtime/handoffs.jsonl`。
 
@@ -45,7 +46,7 @@
 | `shift_my_day` | `delay_minutes`、`commit`（false=预览，true=执行） | 每个后续工单的新时间、是否仍在客户时间窗内、窗外的改约建议；commit 时返回 `change_id` 和客户通知条目 | "I can't work out a new plan for a delay of <n> minutes. Tell me which job you want to move and I'll do it one by one." | 租户文件 `jobs`、`outbox` |
 | `reschedule_job` | `job_id`、`new_start`（`YYYY-MM-DDTHH:MM`） | 新时间、客户通知条目、`change_id`；不在客户可约时段时返回可选时段 | "<customer> isn't available then. I can do <slot 1> or <slot 2>." | 租户文件 `jobs`、`outbox`；客户可约时段在 `crew-day.json` 的 `alt_slots` |
 | `undo_change` | `change_id` 或 `"last"` | 已撤销的改动列表 | "There's nothing left to undo from this call." | 租户文件 `changes` |
-| `transfer_to_dispatcher` | `reason`、`urgency`（normal / urgent）、`summary` | 工单号 `ticket_id`；本回合结束后发送 Conversation Relay `end`，`handoffData` 带 6 个上下文字段 | 调度没接（`<Dial>` 20 秒超时）："Dispatch didn't pick up. I've posted ticket <id> with everything we covered, and they'll call you back." | `data/runtime/handoffs.jsonl` |
+| `transfer_to_dispatcher` | `reason`、`urgency`（normal / urgent）、`summary` | 工单号 `ticket_id`；说完 "Okay, passing this to dispatch now." 后发送 Conversation Relay `end`（`handoffData` 带 `ticketId`），`/connect-action` 据此取出 6 个上下文字段 | 调度没接（`<Dial>` 20 秒超时）："Dispatch didn't pick up. I've posted ticket <id> with everything we covered, and they'll call you back." | `data/runtime/handoffs.jsonl` |
 
 不做成工具、但同样会写数据的两件事：
 - 跨通话记忆：挂断（WebSocket close）时 `src/caller-memory.ts` 根据本通电话的改动日志生成确定性摘要（不再调一次模型，避免编造），存到 `data/runtime/memory.json`；下次来电时 `/twiml` 直接用它拼出 `welcomeGreeting`，所以开场白不经过 LLM。
@@ -58,11 +59,11 @@
 |---|---|---|---|
 | 0:00–0:12 | 真实来电。Agent（welcomeGreeting）："Hi Alex, it's Crewline. You're on the Patel job, one of five done today. What do you need?" 来电者："I need a three-quarter inch ball valve, and I'm gonna be late." | Presentation、Technological Implementation | 开场白由 TwiML 直接给出，没有 LLM 首句延迟 |
 | 0:12–0:15 | 字幕+旁白签名句："Crewline: field techs call; it reschedules their afternoon hands-free." | Innovation/Idea、Presentation | 10 个英文词 |
-| 0:15–0:40 | Agent："Eastside depot has four. I've held one for you until two PM. Eastside is at twelve hundred Industrial Way, they open at—" 来电者打断："yeah yeah I know where it is." Agent："Got it." 看板出现保留单 R-1 | Technological Implementation（打断）、Impact | 叠加该轮 `server_abort_ms` 与 `durationUntilInterruptMs` |
-| 0:40–1:15 | Agent："How late are you running?" 来电者："Like an hour and a half." Agent（shift_my_day 预览）："That pushes Greenway Dental to one fifty and Okafor to three forty, both still inside their windows. Rossi would end after six, so I'd move Rossi to tomorrow at eight. Want me to do that?" 来电者："Yes — actually no, put Rossi on the day after instead." Agent："Done. Greenway one fifty, Okafor three forty, Rossi <weekday> at eight. All three customers get a text." 看板 3 行变色 | Impact、Design（改主意）、Innovation | 1 次请求 → 3 个预约改动、3 条通知 |
+| 0:15–0:40 | Agent："One sec. None on the van. Eastside depot has four. I've held one three-quarter inch brass ball valve for you at Eastside until 2 PM. Eastside is at 1200 Industrial—" 来电者打断："yeah yeah I know where it is." Agent："Got it. How late are you running?" 看板出现保留单 R-1 | Technological Implementation（打断）、Impact | 叠加该轮 `server_abort_ms` 与 `durationUntilInterruptMs` |
+| 0:40–1:15 | 来电者："Like an hour and a half." Agent（shift_my_day 预览）："That pushes Greenway Dental to 1:50 PM and Okafor to 3:40 PM, both still inside their windows. Rossi would run past 6 PM, so I'd move Rossi to tomorrow at 8 AM. Want me to do that?" 来电者："Yes — actually no, put Rossi on the day after instead." Agent："Done. Greenway Dental 1:50 PM, Okafor 3:40 PM, and Rossi <weekday> at 8 AM. All three customers get a text." 看板 3 行变色 | Impact、Design（改主意）、Innovation | 1 次请求 → 3 个预约改动、3 条通知 |
 | 1:15–1:30 | 架构图（Twilio number → Conversation Relay → WebSocket server → Claude + 9 tools → job store / memory / dashboard） | Technological Implementation、Presentation | 9 个工具名 |
-| 1:30–1:55 | 挂断后重拨。Agent："Welcome back, Alex. Your valve is held at Eastside until two, and Rossi is now <weekday> at eight. What's next?" 来电者绕弯："the dental place… the one down by the harbor, what's the door code?" Agent："Greenway Dental, 5 Harbor Road. Back door code 4 4 1 9." | Design（记忆、绕弯）、Impact | 开场白里 2 条上次未结事项 |
-| 1:55–2:25 | 来电者："Patel's got water coming up through the slab, I need a supervisor." Agent："Getting dispatch now." 第二部手机响，接起先听到："Crewline transfer. Alex Rivera at the Patel job, 220 Oak Avenue. Slab leak, needs a supervisor. This call: valve reserved, three jobs moved." 看板出现工单 H-1 | Innovation、Impact | 6/6 上下文字段 |
+| 1:30–1:55 | 挂断后重拨。Agent："Welcome back, Alex. Your three-quarter inch ball valve is held at Eastside until 2 PM, and Rossi is now <weekday> at 8 AM. What's next?" 来电者绕弯："the dental place… the one down by the harbor, what's the door code?" Agent："Greenway Dental, 5 Harbor Road. Back door code 4 4 1 9." | Design（记忆、绕弯）、Impact | 开场白里 2 条上次未结事项 |
+| 1:55–2:25 | 来电者："Patel's got water coming up through the slab, I need a supervisor." Agent："Okay, passing this to dispatch now." 主叫听到 "Connecting you to dispatch."；第二部手机响，接起先听到："Crewline transfer, ticket H-1. Alex Rivera at the Patel job, 220 Oak Avenue. Urgent. <原因>. Changes today: one three-quarter inch brass ball valve held at Eastside depot; day pushed back 90 minutes, three appointments moved." 看板出现工单 H-1 | Innovation、Impact | 6/6 上下文字段 |
 | 2:25–2:45 | 终端运行 `npm run metrics`，显示首句延迟 p50/p95、打断后服务端中止时间、工具成功率；一行字幕说明防盗打：每号码每天 5 通、每通 4 分钟上限 | Technological Implementation、Presentation | 全部来自 `logs/metrics.jsonl`，与 README 表格同一批数据 |
 | 2:45–3:00 | 字幕：评委拨打号码、仓库地址、"Built on Twilio ConversationRelay + Claude"。总时长控制在 2:55 | Presentation | ≤3:00 |
 
@@ -73,10 +74,10 @@
 
 | 指标 | 目标值 | 实测方法 | 实测值 |
 |---|---|---|---|
-| 首句延迟（服务端） | p50 ≤ 900 ms，p95 ≤ 1500 ms | 收到 `prompt`（`last=true`）到发出第一个非空 `text` token 的毫秒数，字段 `turn.first_token_ms`；工具回合另记 `turn.first_token_after_tools_ms` | 离线（offline 脑，不含模型网络时间）见 docs/REPORT.md；真实模型：待凭据 |
+| 首句延迟（服务端） | p50 ≤ 900 ms，p95 ≤ 1500 ms | 收到 `prompt`（`last=true`）到发出第一个非空 `text` token 的毫秒数，字段 `turn.first_token_ms`；工具回合另记 `turn.first_token_after_tools_ms` | 离线脑（不含模型网络时间，只证明服务端链路本身不拖慢）：p50 2.5 ms / p95 18.1 ms，12 个回合（`npm run sim -- all`，2026-12-04）。真实模型：待凭据 |
 | 首句延迟（来电者听到的） | ≤ 1.8 s | 真实通话录屏，用音频波形量"来电者说完"到"agent 开口"的间隔，5 次取中位数 | 待真实通话 |
-| 打断停止时间 | 服务端中止 ≤ 50 ms；来电者听到的停止 ≤ 600 ms | 服务端：收到 `interrupt` 到 LLM 流 abort 完成、不再发 token 的毫秒数，字段 `interrupt.server_abort_ms`，同时记录 Twilio 给的 `durationUntilInterruptMs`。来电者侧：录屏波形里"来电者开口"到"agent 声音消失"，5 次 | 服务端离线值见 REPORT；来电者侧待真实通话 |
-| 工具调用成功率 | ≥ 95%（"成功"= 工具返回 `ok:true`，或返回 `ok:false` 但带了 `say` 兜底话术且 agent 说出） | 每次工具调用记一行 `tool`（name、ok、ms、input 摘要），`npm run metrics` 统计 ok/总数；另统计 "抛异常次数"，目标 0 | 离线见 REPORT；真实通话待测 |
+| 打断停止时间 | 服务端中止 ≤ 50 ms；来电者听到的停止 ≤ 600 ms | 服务端：收到 `interrupt` 到 LLM 流 abort 完成、不再发 token 的毫秒数，字段 `interrupt.server_abort_ms`，同时记录 Twilio 给的 `durationUntilInterruptMs`。来电者侧：录屏波形里"来电者开口"到"agent 声音消失"，5 次 | 服务端（离线脑）：5 次 1.8 / 0.6 / 0.6 / 0.8 / 1.1 ms，中位数 0.8 ms；中断后多发出的 token 数 0（`npm run sim -- interrupt` ×5，2026-12-04）。来电者侧：待真实通话 |
+| 工具调用成功率 | ≥ 95%（"成功"= 工具返回 `ok:true`，或返回 `ok:false` 但带了 `say` 兜底话术且 agent 说出） | 每次工具调用记一行 `tool`（name、ok、ms、input 摘要），`npm run metrics` 统计 ok/总数；另统计 "抛异常次数"，目标 0 | 离线：15/15 ok，0 次兜底，0 次异常（`npm run sim -- all`）；另有 11 个失败话术单测全部通过。真实通话：待测 |
 
 改版前后都用 `npm run sim -- all` 加同一份 5 通真实通话脚本（`docs/plan.md` 附录）对比这三项，变差就回退（lesson.md 第 6 节）。
 
@@ -88,6 +89,7 @@
 - **每通时长上限**：服务端计时器，第 220 秒提醒，第 240 秒发送 `end` 挂断（`MAX_CALL_SECONDS=240`）；每通最多 30 个模型回合（`MAX_LLM_TURNS_PER_CALL=30`），每回合 `max_tokens=300`。
 - **转接防盗打**：`transfer_to_dispatcher` 只会拨 `.env` 里固定的 `DISPATCHER_NUMBER`，模型无法传入号码；只有 `CREW_NUMBERS` 白名单里的号码才真的拨出，评委等陌生号码只生成看板工单并语音告知，不产生外呼。转接 `<Dial timeLimit="300">`。Twilio 控制台 Voice Geo Permissions 只开调度号码所在国家（手动步骤，写在 README）。
 - **费用告警阈值**：`scripts/setup-usage-triggers.ts`（用户拿到凭据后自己运行）创建 3 个 Usage Trigger：`totalprice` 每天 $5、`calls` 每天 150 通、`totalprice` 每月 $40；回调 `/usage-alert` 触发后服务进入"暂停"状态（`data/runtime/guard.json` 的 `paused=true`），新来电只听到 "This demo line is paused for today." 然后挂断。Anthropic 控制台另设月度花费上限（手动步骤）。
+- **看板只读且打码**：`/dashboard` 只显示 `***1234` 形式的号码；设置 `DASHBOARD_TOKEN` 后需要 `?token=` 才能看。
 - **数据隔离与提示注入**：工具只能读写本号码的沙盒数据；工具参数在服务端逐项校验（枚举、长度、日期格式）；没有任何工具能发短信、外呼或访问网络。日志只记工具名和参数摘要，不记完整转写（`LOG_TRANSCRIPTS=false` 默认）。
 
 ## D7 仓库结构
@@ -100,6 +102,7 @@
 ├── package.json
 ├── package-lock.json
 ├── tsconfig.json
+├── vitest.config.ts
 ├── .env.example
 ├── .gitignore
 ├── docs/
@@ -111,35 +114,37 @@
 │       ├── crew-day.json          # 技师、5 个工单、客户时间窗与可约时段、仓库
 │       └── parts-inventory.json   # 配件与各仓库/车上库存
 ├── src/
-│   ├── server.ts                  # Fastify：/twiml /connect-action /whisper /ws /dashboard /usage-alert /healthz
-│   ├── config.ts                  # 读取并校验环境变量
+│   ├── server.ts                  # Fastify：/twiml /connect-action /whisper /dial-result /usage-alert /dashboard /healthz /ws
+│   ├── config.ts                  # 读取并校验环境变量（生产模式安全检查）
 │   ├── twiml.ts                   # ConversationRelay、转接（含 whisper）、超限的 TwiML
 │   ├── relay-session.ts           # 每通电话：消息处理、流式回合、打断、改主意、DTMF、时长上限、转人工
-│   ├── llm.ts                     # LLM 接口 + Anthropic 流式实现
+│   ├── llm.ts                     # LLM 接口 + Anthropic 流式实现（工具和静态提示可缓存）
 │   ├── llm-offline.ts             # 离线规则脑（测试与本地模拟用，不调任何外部服务）
-│   ├── agent-prompt.ts            # 系统提示与个性化开场白
+│   ├── agent-prompt.ts            # 系统提示、每通电话上下文、个性化开场白
 │   ├── field-tools.ts             # 9 个工具的 schema、参数校验、实现、失败话术
 │   ├── job-store.ts               # 按号码隔离的工单/配件数据、排班顺延计算、改动日志与撤销
 │   ├── caller-memory.ts           # 跨通话记忆
 │   ├── call-guard.ts              # 签名校验、会话令牌、限额、暂停开关
-│   ├── call-metrics.ts            # 指标 JSONL
+│   ├── call-metrics.ts            # 指标 JSONL 与汇总
 │   └── dashboard.ts               # 调度看板 HTML
 ├── scripts/
-│   ├── simulate-call.ts           # 本地模拟 Conversation Relay 的 WebSocket 客户端 + 场景
+│   ├── simulate-call.ts           # 本地模拟 Conversation Relay 的 WebSocket 客户端 + 5 个场景
 │   ├── metrics-report.ts          # 汇总 logs/metrics.jsonl
-│   └── setup-usage-triggers.ts    # 创建 Twilio 用量告警（需凭据，用户手动运行）
+│   └── setup-usage-triggers.ts    # 创建 Twilio 用量告警（默认只打印计划，加 --yes 才创建）
 └── test/
+    ├── test-helpers.ts            # 临时数据目录、脚本化假模型
     ├── job-store.test.ts
     ├── field-tools.test.ts
     ├── relay-session.test.ts
     ├── call-guard.test.ts
+    ├── llm-anthropic.test.ts      # Anthropic 流事件解析（假客户端，不联网）
     └── server.e2e.test.ts
 ```
-运行期生成、不进仓库：`.env`、`data/runtime/`、`logs/`。
+运行期生成、不进仓库：`.env`、`data/runtime/`、`logs/`。私人工作笔记 `BRIEF.md`、`lesson.md` 也在 `.gitignore` 里（含个人账号信息，不进公开仓库）。
 
 ## D8 风险与回退
 - 上一个能拨通的 commit：暂无（账号未升级，尚未真实拨通）。第一次真实拨通后在这里写 commit 号、号码末四位、测试通话记录文件名。
-- 本版与上一版同一脚本对比的结论：本版是第一版，基线 = `npm run sim -- all` 全部通过 + `npm test` 全绿（结果见 docs/REPORT.md）。
+- 本版与上一版同一脚本对比的结论：本版是第一版，基线 = `npm run sim -- all` 5/5 通过 + `npm test` 76/76 通过（2026-12-04，commit 见 docs/REPORT.md）。
 - 主要风险与回退：
   1. Conversation Relay 迟迟开不了（促销码审核 / 12-23～01-04 不发码）→ 12-14 前未到账就自费升级（最低充值 $20），不等促销码。
   2. 真实模型首句延迟超标 → 先换 `ANTHROPIC_MODEL` 到更快的型号并缩短系统提示；仍超标就在工具回合前固定先说 "One sec."（已实现）。
@@ -163,3 +168,5 @@
 | 8 | D0 留了至少 1 周专门做录制和验收，且提前 1 周提交 | 是 | 01-13～01-19 只做录制验收；01-19 提交，比截止早 1 周 |
 
 第一轮自检时第 1 项为"否"：D5 实测值一栏原先想写预估数字，属于"数字说不出来源"，已改成"离线值见 REPORT / 待真实通话"。第 8 项原先第 1 周也要求"真实拨通"，与账号现状冲突，已在 D0 写明第 1 周的替代验收。修改后全部为"是"。
+
+实现完成后复查（2026-12-04）：D1、D4 里的 agent 原话已换成 `npm run sim` 的实际输出；D5 填入离线实测值，真实通话值仍标"待"；D7 目录树与仓库一致。8 项仍全部为"是"。
