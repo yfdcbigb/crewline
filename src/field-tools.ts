@@ -435,7 +435,8 @@ export function handoffContextFields(h: Handoff): Record<string, string> {
 /** Spoken whisper the dispatcher hears before being connected. */
 export function whisperText(h: Handoff): string {
   const actions = h.actions_today.length ? `Changes today: ${h.actions_today.join("; ")}.` : "No changes made through Crewline today.";
-  return `Crewline transfer, ticket ${h.ticket_id}. ${h.technician} at the ${h.customer} job, ${h.address}. ${h.urgency === "urgent" ? "Urgent. " : ""}${h.reason}. ${actions}`;
+  const reason = h.reason.trim().replace(/[.!?]+$/, "");
+  return `Crewline transfer, ticket ${h.ticket_id}. ${h.technician} at the ${h.customer} job, ${h.address}. ${h.urgency === "urgent" ? "Urgent. " : ""}${reason}. ${actions}`;
 }
 
 export function executeTool(name: string, input: unknown, ctx: ToolContext): ToolResult {

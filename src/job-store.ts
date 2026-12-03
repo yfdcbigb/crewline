@@ -63,6 +63,8 @@ export interface Change {
   jobs_before: Job[];
   reservation_id?: string;
   outbox_ids: string[];
+  /** Unsent texts this change cancelled because it superseded them; undo re-queues them. */
+  superseded_outbox_ids?: string[];
   undone: boolean;
 }
 
@@ -419,6 +421,13 @@ function newChange(t: Tenant, callId: string, kind: Change["kind"], description:
 }
 
 function queueText(t: Tenant, change: Change, job: Job, text: string): void {
+  // A newer change supersedes an unsent text to the same customer, so they get one message, not two.
+  for (const old of t.outbox) {
+    if (old.job_id === job.id && old.status === "queued") {
+      old.status = "cancelled";
+      (change.superseded_outbox_ids ??= []).push(old.id);
+    }
+  }
   t.seq.outbox += 1;
   const msg: OutboxMessage = { id: `M-${t.seq.outbox}`, job_id: job.id, customer: job.customer, text, status: "queued", call_id: change.call_id };
   t.outbox.push(msg);
@@ -638,6 +647,10 @@ export function undoChange(t: Tenant, callId: string, changeId: string): Change 
   for (const id of change.outbox_ids) {
     const msg = t.outbox.find((o) => o.id === id);
     if (msg) msg.status = "cancelled";
+  }
+  for (const id of change.superseded_outbox_ids ?? []) {
+    const msg = t.outbox.find((o) => o.id === id);
+    if (msg) msg.status = "queued";
   }
   change.undone = true;
   return change;

@@ -42,7 +42,6 @@ export async function buildServer(config: AppConfig, opts: { llm?: LlmClient; me
   await app.register(fastifyFormBody);
   await app.register(fastifyWebsocket, { options: { maxPayload: 64 * 1024 } });
 
-  const base = config.publicBaseUrl;
   const sayVoice = config.sayVoice;
   const xmlReply = (reply: FastifyReply, body: string) => reply.type("text/xml").send(body);
 
@@ -50,7 +49,7 @@ export async function buildServer(config: AppConfig, opts: { llm?: LlmClient; me
   const twilioOnly = async (req: FastifyRequest, reply: FastifyReply) => {
     const sig = req.headers["x-twilio-signature"];
     const params = req.method === "POST" && req.body && typeof req.body === "object" ? (req.body as Record<string, unknown>) : {};
-    if (!guard.verifyWebhook(typeof sig === "string" ? sig : undefined, base + req.url, params)) {
+    if (!guard.verifyWebhook(typeof sig === "string" ? sig : undefined, config.publicBaseUrl + req.url, params)) {
       req.log.warn({ url: req.url }, "rejected request with invalid Twilio signature");
       return reply.code(403).send("invalid signature");
     }
@@ -85,7 +84,7 @@ export async function buildServer(config: AppConfig, opts: { llm?: LlmClient; me
       reply,
       conversationRelayTwiml({
         wsUrl: websocketUrl(config),
-        actionUrl: `${base}/connect-action`,
+        actionUrl: `${config.publicBaseUrl}/connect-action`,
         greeting,
         sessionToken,
         ttsProvider: config.ttsProvider,
@@ -123,8 +122,8 @@ export async function buildServer(config: AppConfig, opts: { llm?: LlmClient; me
               intro: "Connecting you to dispatch.",
               dispatcherNumber: config.dispatcherNumber,
               callerId: config.twilioPhoneNumber,
-              whisperUrl: `${base}/whisper?${q}`,
-              dialActionUrl: `${base}/dial-result?${q}`,
+              whisperUrl: `${config.publicBaseUrl}/whisper?${q}`,
+              dialActionUrl: `${config.publicBaseUrl}/dial-result?${q}`,
               voice: sayVoice,
             }),
           );

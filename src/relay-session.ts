@@ -39,6 +39,8 @@ export interface SessionDeps {
   close: () => void;
   log?: (msg: string, extra?: Record<string, unknown>) => void;
   now?: () => number;
+  /** How long to wait before sending `end` so the last line can finish playing (tests pass () => 0). */
+  speechMs?: (text: string) => number;
 }
 
 const MAX_ROUNDS_PER_TURN = 4;
@@ -243,7 +245,7 @@ export class RelaySession {
     const turn = this.turns;
     if (turn > config.maxLlmTurnsPerCall) {
       this.sendText("We've hit the limit for one call. Everything's saved; call back anytime.", true);
-      this.endCall({ reasonCode: "turn-limit", tenantKey: this.callerKey }, 4000);
+      this.endCall({ reasonCode: "turn-limit", tenantKey: this.callerKey }, (this.deps.speechMs ?? estimateSpeechMs)("We've hit the limit for one call. Everything's saved; call back anytime."));
       return;
     }
 
@@ -297,7 +299,8 @@ export class RelaySession {
           return;
         }
 
-        if (uses.length && !roundText.trim() && round === 0) {
+        const onlyTransfer = uses.length > 0 && uses.every((u) => u.name === "transfer_to_dispatcher");
+        if (uses.length && !roundText.trim() && round === 0 && !onlyTransfer) {
           roundText = FILLER;
           speak(FILLER);
         }
@@ -372,10 +375,10 @@ export class RelaySession {
 
   private finishWithTransfer(spokenSoFar: string) {
     const handoff = this.toolCtx!.transfer!;
-    const line = (spokenSoFar.trim() ? " " : "") + TRANSFER_LINE;
+    const line = (spokenSoFar && !/\s$/.test(spokenSoFar) ? " " : "") + TRANSFER_LINE;
     this.sendText(line, true);
     this.history.push({ role: "assistant", content: [{ type: "text", text: TRANSFER_LINE }] });
-    this.endCall({ reasonCode: "live-agent-handoff", tenantKey: this.callerKey, ticketId: handoff.ticket_id, isCrew: this.isCrew }, estimateSpeechMs(spokenSoFar + line));
+    this.endCall({ reasonCode: "live-agent-handoff", tenantKey: this.callerKey, ticketId: handoff.ticket_id, isCrew: this.isCrew }, (this.deps.speechMs ?? estimateSpeechMs)(spokenSoFar + line));
   }
 
   private endCall(data: HandoffData, delayMs: number) {
