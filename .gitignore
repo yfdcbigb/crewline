@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+data/runtime/
+logs/
+*.log
+.DS_Store
+
+# Private working notes (contain personal account details) - not for the public repo
+BRIEF.md
+lesson.md
